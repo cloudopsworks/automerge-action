@@ -1,0 +1,3 @@
+# Agents: WayOfWork=GitHubFlow
+# Maintainers release from main after the feature PR and push checks pass.
+workflow: GitHubFlow/v1

@@ -15,6 +15,81 @@ beforeEach(() => {
   };
 });
 
+test.each([
+  [
+    "merge",
+    "Workflow upgrade +semver: patch",
+    "chore: Workflow upgrade +semver: patch"
+  ],
+  ["squash", "chore: Update README", "chore: Update README"],
+  [
+    "merge",
+    "feat(api)!: change the public contract",
+    "feat(api)!: change the public contract"
+  ],
+  ["squash", "fix!: remove the old fallback", "fix!: remove the old fallback"],
+  [
+    "merge",
+    "build(deps-dev): bump a dependency",
+    "build(deps-dev): bump a dependency"
+  ],
+  [
+    "merge",
+    "infra(terraform/aws): refresh plan +semver: patch",
+    "infra(terraform/aws): refresh plan +semver: patch"
+  ],
+  ["merge", "fix:missing a space", "chore: fix:missing a space"],
+  ["squash", "feat(): empty scope", "chore: feat(): empty scope"]
+])("conventional %s recognizes title %s", async (method, title, expected) => {
+  const pr = pullRequest();
+  pr.title = title;
+  const config = createConfig({
+    MERGE_COMMIT_MESSAGE: "conventional",
+    MERGE_METHOD: method
+  });
+
+  expect(await merge({ config, octokit }, pr)).toEqual("merged");
+  expect(octokit.pulls.merge).toHaveBeenCalledWith(
+    expect.objectContaining({
+      commit_title: expected,
+      commit_message: "",
+      merge_method: method,
+      sha: "2c3b4d5"
+    })
+  );
+});
+
+test.each([
+  ["automatic", undefined],
+  ["pull-request-title", "Update README"]
+])("%s retains its existing subject behavior", async (mode, expected) => {
+  const pr = pullRequest();
+  const config = createConfig({ MERGE_COMMIT_MESSAGE: mode });
+
+  expect(await merge({ config, octokit }, pr)).toEqual("merged");
+  expect(octokit.pulls.merge).toHaveBeenCalledWith(
+    expect.objectContaining({ commit_title: expected })
+  );
+});
+
+test.each([
+  ["conventional", undefined],
+  ["pull-request-title", "Update README"]
+])("%s with a label-selected rebase", async (mode, expected) => {
+  const pr = pullRequest();
+  pr.labels.push({ name: "autorebase" });
+  const config = createConfig({
+    MERGE_COMMIT_MESSAGE: mode,
+    MERGE_METHOD: "merge",
+    MERGE_METHOD_LABELS: "autorebase=rebase"
+  });
+
+  expect(await merge({ config, octokit }, pr)).toEqual("merged");
+  expect(octokit.pulls.merge).toHaveBeenCalledWith(
+    expect.objectContaining({ merge_method: "rebase", commit_title: expected })
+  );
+});
+
 test("MERGE_COMMIT_MESSAGE with nested custom fields", async () => {
   // GIVEN
   const pr = pullRequest();
