@@ -1,5 +1,10 @@
 name: "Merge pull requests (automerge-action)"
-description: "Automatically merge pull requests that are ready"
+description: "Update labeled pull request branches and merge eligible pull requests, with optional conventional merge titles."
+outputs:
+  mergeResult:
+    description: "Result for the first reported pull request: skipped, not_ready, author_filtered, merge_failed, or merged."
+  pullRequestNumber:
+    description: "Number of the first reported pull request, or 0 when none was reported."
 runs:
   using: "node24"
   main: "dist/index.js"

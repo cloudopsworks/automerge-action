@@ -1,6 +1,6 @@
 {
   "name": "automerge-action",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "GitHub action to automatically merge pull requests",
   "type": "module",
   "main": "lib/api.js",
